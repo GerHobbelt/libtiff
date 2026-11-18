@@ -122,8 +122,12 @@ static int JBIGDecode(TIFF *tif, uint8_t *buffer, tmsize_t size, uint16_t s)
         jbg_dec_free(&decoder);
         return 0;
     }
-    pImage = jbg_dec_getimage(&decoder, 0);
-    _TIFFmemcpy(buffer, pImage, (tmsize_t)decodedSize);
+    if (decodedSize > 0)
+    {
+        pImage = jbg_dec_getimage(&decoder, 0);
+        if (pImage != NULL)
+            _TIFFmemcpy(buffer, pImage, (tmsize_t)decodedSize);
+    }
     jbg_dec_free(&decoder);
 
     tif->tif_rawcp += tif->tif_rawcc;
