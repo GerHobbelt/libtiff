@@ -5765,6 +5765,16 @@ static bool equalFuncNumberToOffset(const void *elt1, const void *elt2)
     return offsetAndDirNumber1->dirNumber == offsetAndDirNumber2->dirNumber;
 }
 
+/*
+ * Add a directory tracking entry to both directory maps.
+ * tif_map_dir_offset_to_number owns the entry and frees it;
+ * tif_map_dir_number_to_offset only borrows it. If the second insertion
+ * fails, the entry is removed from the first map again, so that both maps
+ * always hold the same entries.
+ * Ownership of the entry passes to the maps in all cases: after a failure
+ * the caller must neither use nor free it.
+ * Returns true if the entry is in both maps, false otherwise.
+ */
 static bool insertOffsetAndDirNumber(TIFF *tif,
                                      TIFFOffsetAndDirNumber *entryPtr)
 {
@@ -5806,13 +5816,12 @@ int _TIFFCheckDirNumberAndOffset(TIFF *tif, tdir_t dirn, uint64_t diroff)
     if (tif->tif_map_dir_offset_to_number == NULL)
     {
         tif->tif_map_dir_offset_to_number = TIFFHashSetNew(
-            tif, hashFuncOffsetToNumber, equalFuncOffsetToNumber, true);
+            tif, hashFuncOffsetToNumber, equalFuncOffsetToNumber, _TIFFfreeExt);
         if (tif->tif_map_dir_offset_to_number == NULL)
         {
             TIFFErrorExtR(tif, "_TIFFCheckDirNumberAndOffset",
                           "Not enough memory");
-            /* ToDo: Check, why code does not return 0 as error. */
-            return 1;
+            return 0;
         }
     }
 
@@ -5821,13 +5830,12 @@ int _TIFFCheckDirNumberAndOffset(TIFF *tif, tdir_t dirn, uint64_t diroff)
         /* No free callback for this map, as it shares the same items as
          * tif->tif_map_dir_offset_to_number. */
         tif->tif_map_dir_number_to_offset = TIFFHashSetNew(
-            tif, hashFuncNumberToOffset, equalFuncNumberToOffset, false);
+            tif, hashFuncNumberToOffset, equalFuncNumberToOffset, NULL);
         if (tif->tif_map_dir_number_to_offset == NULL)
         {
             TIFFErrorExtR(tif, "_TIFFCheckDirNumberAndOffset",
                           "Not enough memory");
-            /* ToDo: Check, why code does not return 0 as error. */
-            return 1;
+            return 0;
         }
     }
 

@@ -52,6 +52,8 @@ struct _TIFFList
 
 struct _TIFFHashSet
 {
+    /*! TIFF handle used for all allocations of the set and passed to
+     * fnFreeEltFunc. May be NULL. Not owned by the set. */
     TIFF *tif;
     TIFFHashSetHashFunc fnHashFunc;
     TIFFHashSetEqualFunc fnEqualFunc;
@@ -116,6 +118,13 @@ static bool TIFFHashSetEqualPointer(const void *elt1, const void *elt2)
 /**
  * Creates a new hash set
  *
+ * The set, its bucket arrays and its list nodes are allocated and freed
+ * through the TIFF allocators with tif, so they count against the memory
+ * limits configured for that handle. tif must outlive the set, with its
+ * cumulative memory limit neither enabled nor disabled until the set is
+ * destroyed. If tif is NULL, the allocations are not counted against any
+ * handle.
+ *
  * The hash function must return a hash value for the elements to insert.
  * If fnHashFunc is NULL, TIFFHashSetHashPointer will be used.
  *
@@ -124,15 +133,18 @@ static bool TIFFHashSetEqualPointer(const void *elt1, const void *elt2)
  *
  * The free function is used to free elements inserted in the hash set,
  * when the hash set is destroyed, when elements are removed or replaced.
+ * It is called with tif and the element.
  * If fnFreeEltFunc is NULL, elements inserted into the hash set will not be
  * freed.
  *
+ * @param tif TIFF handle used for allocation and passed to fnFreeEltFunc.
+ * May be NULL.
  * @param fnHashFunc hash function. May be NULL.
  * @param fnEqualFunc equal function. May be NULL.
  * @param blnFreeEltFunc defines if element free function (fnFreeEltFunc)
  *        is set (true) or set to NULL (false).
  *
- * @return a new hash set
+ * @return a new hash set, or NULL if it cannot be allocated
  */
 
 TIFFHashSet *TIFFHashSetNew(TIFF *tif, TIFFHashSetHashFunc fnHashFunc,
@@ -254,6 +266,7 @@ static void TIFFHashSetClearInternal(TIFFHashSet *set, bool bFinalize)
  * Destroy a list. Caller responsible for freeing data objects contained in
  * list elements.
  *
+ * @param tif TIFF handle the list elements were allocated with. May be NULL.
  * @param psList pointer to list head.
  *
  */
@@ -367,8 +380,8 @@ void TIFFHashSetForeach(TIFFHashSet *set, TIFFHashSetIterEltFunc fnIterFunc,
 static bool TIFFHashSetRehash(TIFFHashSet *set)
 {
     int nNewAllocatedSize = anPrimes[set->nIndiceAllocatedSize];
-    TIFFList **newTabList = (TIFFList **)(_TIFFcallocExt(
-        set->tif, (tmsize_t)nNewAllocatedSize, sizeof(TIFFList *)));
+    TIFFList **newTabList = (TIFFList **)_TIFFcallocExt(
+        set->tif, nNewAllocatedSize, sizeof(TIFFList *));
     if (newTabList == NULL)
         return false;
 #ifdef HASH_DEBUG
@@ -531,8 +544,7 @@ static bool TIFFHashSetRemoveInternal(TIFFHashSet *set, const void *elt,
             {
                 /* Rehashing is an optimization. Allocation failure must not
                  * prevent removal, especially when another set shares
-                 * ownership of the same element. So, don't return with false.
-                 */
+                 * ownership of the same element. */
                 set->nIndiceAllocatedSize++;
             }
         }
