@@ -219,6 +219,18 @@ bad:
     return (0);
 }
 
+/*
+ * Remove the custom value at index i, whose value could not be set.
+ * Keeping it would leave an entry with a non-zero count and a NULL value,
+ * which the getters and the directory writer use as a valid field.
+ */
+static void removeCustomValue(TIFFDirectory *td, int i)
+{
+    for (; i < td->td_customValueCount - 1; i++)
+        td->td_customValues[i] = td->td_customValues[i + 1];
+    td->td_customValueCount--;
+}
+
 static int _TIFFVSetField(TIFF *tif, uint32_t tag, va_list ap)
 {
     static const char module[] = "_TIFFVSetField";
@@ -768,6 +780,7 @@ static int _TIFFVSetField(TIFF *tif, uint32_t tag, va_list ap)
                 status = 0;
                 TIFFErrorExtR(tif, module, "%s: Bad field type %u for \"%s\"",
                               tif->tif_name, fip->field_type, fip->field_name);
+                removeCustomValue(td, iCustom);
                 goto end;
             }
 
@@ -792,12 +805,19 @@ static int _TIFFVSetField(TIFF *tif, uint32_t tag, va_list ap)
                                       "%s: Too long string value for \"%s\". "
                                       "Maximum supported is 2147483647 bytes",
                                       tif->tif_name, fip->field_name);
+                        removeCustomValue(td, iCustom);
                         goto end;
                     }
                     ma = (uint32_t)len;
                 }
                 tv->count = (int)ma;
                 setByteArray(tif, &tv->value, mb, ma, 1);
+                if (!tv->value && ma != 0)
+                {
+                    removeCustomValue(td, iCustom);
+                    status = 0;
+                    goto end;
+                }
             }
             else
             {
@@ -831,6 +851,7 @@ static int _TIFFVSetField(TIFF *tif, uint32_t tag, va_list ap)
                                              "custom tag binary object");
                 if (!tv->value)
                 {
+                    removeCustomValue(td, iCustom);
                     status = 0;
                     goto end;
                 }
@@ -1502,6 +1523,11 @@ static int _TIFFVGetField(TIFF *tif, uint32_t tag, va_list ap)
 
                 if (tv->info->field_tag != tag)
                     continue;
+
+                /* Without a count, the caller cannot tell that there is no
+                 * value. */
+                if (tv->value == NULL && !fip->field_passcount)
+                    break;
 
                 if (fip->field_passcount)
                 {
