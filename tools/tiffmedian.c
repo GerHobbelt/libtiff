@@ -186,10 +186,9 @@ int main(int argc, const char **argv)
     TIFFGetField(in, TIFFTAG_IMAGELENGTH, &imagelength);
     TIFFGetField(in, TIFFTAG_BITSPERSAMPLE, &bitspersample);
     TIFFGetField(in, TIFFTAG_SAMPLESPERPIXEL, &samplesperpixel);
-    if (bitspersample != 8 && bitspersample != 16)
+    if (bitspersample != 8)
     {
-        fprintf(stderr, "%s: Image must have at least 8-bits/sample\n",
-                argv[optind]);
+        fprintf(stderr, "%s: Image must have 8-bits/sample\n", argv[optind]);
         TIFFClose(in);
         return (EXIT_FAILURE);
     }
@@ -465,6 +464,7 @@ static void get_histogram(TIFF *local_in, Colorbox *box)
             red = (*inptr++) & 0xff >> COLOR_SHIFT;
             green = (*inptr++) & 0xff >> COLOR_SHIFT;
             blue = (*inptr++) & 0xff >> COLOR_SHIFT;
+            inptr += samplesperpixel - 3; /* skip extra samples */
             if ((red | green | blue) >= B_LEN)
             {
                 fprintf(stderr, "Logic error. "
@@ -913,6 +913,7 @@ static void quant(TIFF *local_in, TIFF *local_out)
             red = *inptr++ >> COLOR_SHIFT;
             green = *inptr++ >> COLOR_SHIFT;
             blue = *inptr++ >> COLOR_SHIFT;
+            inptr += samplesperpixel - 3; /* skip extra samples */
             *outptr++ = (unsigned char)histogram[red][green][blue];
         }
         if (TIFFWriteScanline(local_out, outline, i, 0) < 0)
@@ -942,6 +943,7 @@ static void quant(TIFF *local_in, TIFF *local_out)
             *nextptr++ = *inptr++;                                             \
             *nextptr++ = *inptr++;                                             \
             *nextptr++ = *inptr++;                                             \
+            inptr += samplesperpixel - 3;                                      \
         }                                                                      \
     } while (0);
 #define GetComponent(raw, cshift, c)                                           \
