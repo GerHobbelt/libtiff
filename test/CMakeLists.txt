@@ -250,6 +250,12 @@ set_target_properties(test_custom_io_invalid_count PROPERTIES LINKER_LANGUAGE CX
 target_link_libraries(test_custom_io_invalid_count PRIVATE tiff tiff_port)
 list(APPEND simple_tests test_custom_io_invalid_count)
 
+add_executable(test_setbytearray_uaf ../placeholder.h)
+target_sources(test_setbytearray_uaf PRIVATE test_setbytearray_uaf.c)
+set_target_properties(test_setbytearray_uaf PROPERTIES LINKER_LANGUAGE CXX)
+target_link_libraries(test_setbytearray_uaf PRIVATE tiff tiff_port)
+list(APPEND simple_tests test_setbytearray_uaf)
+
 # Apply C++ compatibility mode to all test targets if enabled
 foreach(target ${simple_tests})
   tiff_target_compile_as_cxx(${target})
