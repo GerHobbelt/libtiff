@@ -39,6 +39,7 @@
 #endif
 
 #include <math.h>
+#include <stdbool.h>
 #include <string.h>
 
 #ifdef HAVE_ASSERT_H
@@ -412,144 +413,269 @@ typedef size_t TIFFIOSize_t;
 #if defined(__cplusplus)
 extern "C" {
 #endif
-extern int _tiffDummyMapProc(thandle_t fd, void **pbase, toff_t *psize);
-extern void _tiffDummyUnmapProc(thandle_t fd, void *base, toff_t size);
-extern int _TIFFgetMode(TIFFOpenOptions* opts, thandle_t clientdata, const char* mode, const char* module);
-extern int _TIFFNoRowEncode(TIFF* tif, uint8_t* pp, tmsize_t cc, uint16_t s);
-extern int _TIFFNoStripEncode(TIFF* tif, uint8_t* pp, tmsize_t cc, uint16_t s);
-extern int _TIFFNoTileEncode(TIFF*, uint8_t* pp, tmsize_t cc, uint16_t s);
-extern int _TIFFNoRowDecode(TIFF* tif, uint8_t* pp, tmsize_t cc, uint16_t s);
-extern int _TIFFNoStripDecode(TIFF* tif, uint8_t* pp, tmsize_t cc, uint16_t s);
-extern int _TIFFNoTileDecode(TIFF*, uint8_t* pp, tmsize_t cc, uint16_t s);
-extern void _TIFFNoPostDecode(TIFF* tif, uint8_t* buf, tmsize_t cc);
-extern int _TIFFNoPreCode(TIFF* tif, uint16_t s);
-extern int _TIFFNoSeek(TIFF* tif, uint32_t off);
-extern void _TIFFSwab16BitData(TIFF* tif, uint8_t* buf, tmsize_t cc);
-extern void _TIFFSwab24BitData(TIFF* tif, uint8_t* buf, tmsize_t cc);
-extern void _TIFFSwab32BitData(TIFF* tif, uint8_t* buf, tmsize_t cc);
-extern void _TIFFSwab64BitData(TIFF* tif, uint8_t* buf, tmsize_t cc);
-extern int TIFFFlushData1(TIFF* tif);
-extern int TIFFDefaultDirectory(TIFF* tif);
-extern void _TIFFSetDefaultCompressionState(TIFF* tif);
-extern int _TIFFRewriteField(TIFF *, uint16_t, TIFFDataType, tmsize_t, void *);
-extern int TIFFSetCompressionScheme(TIFF* tif, int scheme);
-extern int TIFFSetDefaultCompressionState(TIFF* tif);
-extern uint32_t _TIFFDefaultStripSize(TIFF* tif, uint32_t s);
-extern void _TIFFDefaultTileSize(TIFF* tif, uint32_t* tw, uint32_t* th);
+    extern int _tiffDummyMapProc(thandle_t fd, void **pbase, toff_t *psize);
+    extern void _tiffDummyUnmapProc(thandle_t fd, void *base, toff_t size);
+    extern int _TIFFgetMode(TIFFOpenOptions *opts, thandle_t clientdata,
+                            const char *mode, const char *module);
+    extern int _TIFFNoRowEncode(TIFF *tif, uint8_t *pp, tmsize_t cc,
+                                uint16_t s);
+    extern int _TIFFNoStripEncode(TIFF *tif, uint8_t *pp, tmsize_t cc,
+                                  uint16_t s);
+    extern int _TIFFNoTileEncode(TIFF *, uint8_t *pp, tmsize_t cc, uint16_t s);
+    extern int _TIFFNoRowDecode(TIFF *tif, uint8_t *pp, tmsize_t cc,
+                                uint16_t s);
+    extern int _TIFFNoStripDecode(TIFF *tif, uint8_t *pp, tmsize_t cc,
+                                  uint16_t s);
+    extern int _TIFFNoTileDecode(TIFF *, uint8_t *pp, tmsize_t cc, uint16_t s);
+    extern void _TIFFNoPostDecode(TIFF *tif, uint8_t *buf, tmsize_t cc);
+    extern int _TIFFNoPreCode(TIFF *tif, uint16_t s);
+    extern int _TIFFNoSeek(TIFF *tif, uint32_t off);
+    extern void _TIFFSwab16BitData(TIFF *tif, uint8_t *buf, tmsize_t cc);
+    extern void _TIFFSwab24BitData(TIFF *tif, uint8_t *buf, tmsize_t cc);
+    extern void _TIFFSwab32BitData(TIFF *tif, uint8_t *buf, tmsize_t cc);
+    extern void _TIFFSwab64BitData(TIFF *tif, uint8_t *buf, tmsize_t cc);
+    extern int TIFFFlushData1(TIFF *tif);
+    extern int TIFFDefaultDirectory(TIFF *tif);
+    extern void _TIFFSetDefaultCompressionState(TIFF *tif);
+    extern int _TIFFRewriteField(TIFF *, uint16_t, TIFFDataType, tmsize_t,
+                                 void *);
+    extern int TIFFSetCompressionScheme(TIFF *tif, int scheme);
+    extern int TIFFSetDefaultCompressionState(TIFF *tif);
+    extern uint32_t _TIFFDefaultStripSize(TIFF *tif, uint32_t s);
+    extern void _TIFFDefaultTileSize(TIFF *tif, uint32_t *tw, uint32_t *th);
 
-extern void _TIFFsetByteArray(void**, const void*, uint32_t);
-extern void _TIFFsetByteArrayExt(TIFF*, void**, const void*, uint32_t);
-extern void _TIFFsetShortArray(uint16_t**, const uint16_t*, uint32_t);
-extern void _TIFFsetShortArrayExt(TIFF*, uint16_t**, const uint16_t*, uint32_t);
-extern void _TIFFsetLongArray(uint32_t**, const uint32_t*, uint32_t);
-extern void _TIFFsetLongArrayExt(TIFF*, uint32_t**, const uint32_t*, uint32_t);
-extern void _TIFFsetFloatArray(float**, const float*, uint32_t);
-extern void _TIFFsetFloatArrayExt(TIFF*, float**, const float*, uint32_t);
-extern void _TIFFsetDoubleArray(double**, const double*, uint32_t);
-extern void _TIFFsetDoubleArrayExt(TIFF*, double**, const double*, uint32_t);
+    extern void _TIFFsetByteArray(void **, const void *, uint32_t);
+    extern void _TIFFsetByteArrayExt(TIFF *, void **, const void *, uint32_t);
+    extern void _TIFFsetShortArray(uint16_t **, const uint16_t *, uint32_t);
+    extern void _TIFFsetShortArrayExt(TIFF *, uint16_t **, const uint16_t *,
+                                      uint32_t);
+    extern void _TIFFsetLongArray(uint32_t **, const uint32_t *, uint32_t);
+    extern void _TIFFsetLongArrayExt(TIFF *, uint32_t **, const uint32_t *,
+                                     uint32_t);
+    extern void _TIFFsetFloatArray(float **, const float *, uint32_t);
+    extern void _TIFFsetFloatArrayExt(TIFF *, float **, const float *,
+                                      uint32_t);
+    extern void _TIFFsetDoubleArray(double **, const double *, uint32_t);
+    extern void _TIFFsetDoubleArrayExt(TIFF *, double **, const double *,
+                                       uint32_t);
 
-extern void _TIFFprintAscii(FILE*, const char*);
-extern void _TIFFprintAsciiTag(FILE*, const char*, const char*);
+    extern void _TIFFprintAscii(FILE *, const char *);
+    extern void _TIFFprintAsciiTag(FILE *, const char *, const char *);
 
-extern TIFFErrorHandler _TIFFwarningHandler;
-extern TIFFErrorHandler _TIFFerrorHandler;
-extern TIFFErrorHandlerExt _TIFFwarningHandlerExt;
-extern TIFFErrorHandlerExt _TIFFerrorHandlerExt;
-void _TIFFErrorEarly(TIFFOpenOptions* opts, thandle_t clientdata, const char* module, const char* fmt, ...) TIFF_ATTRIBUTE((__format__ (__printf__,4,5)));
+    extern TIFFErrorHandler _TIFFwarningHandler;
+    extern TIFFErrorHandler _TIFFerrorHandler;
+    extern TIFFErrorHandlerExt _TIFFwarningHandlerExt;
+    extern TIFFErrorHandlerExt _TIFFerrorHandlerExt;
+    void _TIFFErrorEarly(TIFFOpenOptions *opts, thandle_t clientdata,
+                         const char *module, const char *fmt, ...)
+        TIFF_ATTRIBUTE((__format__(__printf__, 4, 5)));
 
-extern uint32_t _TIFFMultiply32(TIFF*, uint32_t, uint32_t, const char*);
-extern uint64_t _TIFFMultiply64(TIFF*, uint64_t, uint64_t, const char*);
-extern uint64_t _TIFFAdd64(TIFF *, uint64_t, uint64_t, const char *);
-extern tmsize_t _TIFFMultiplySSize(TIFF*, tmsize_t, tmsize_t, const char*);
-extern tmsize_t _TIFFAddSSize(TIFF *, tmsize_t, tmsize_t, const char *);
-extern tmsize_t _TIFFCastUInt64ToSSize(TIFF*, uint64_t, const char*);
-extern uint32_t _TIFFCastUInt64ToUInt32(TIFF *, uint64_t, const char *);
-extern uint64_t _TIFFComputeRowSize64(TIFF *, uint32_t, uint16_t, uint16_t,
+    extern uint32_t _TIFFMultiply32(TIFF *, uint32_t, uint32_t, const char *);
+    extern uint64_t _TIFFMultiply64(TIFF *, uint64_t, uint64_t, const char *);
+    extern uint64_t _TIFFAdd64(TIFF *, uint64_t, uint64_t, const char *);
+    extern tmsize_t _TIFFMultiplySSize(TIFF *, tmsize_t, tmsize_t,
+                                       const char *);
+    extern tmsize_t _TIFFAddSSize(TIFF *, tmsize_t, tmsize_t, const char *);
+    extern tmsize_t _TIFFCastUInt64ToSSize(TIFF *, uint64_t, const char *);
+    extern uint32_t _TIFFCastUInt64ToUInt32(TIFF *, uint64_t, const char *);
+
+    /**
+     * @brief Multiply two unsigned values with an overflow check, and record
+     * an overflow in a caller-provided flag.
+     * @ingroup libtiff_private_arithmetic
+     *
+     * Behaves as _TIFFMultiply32(): checks division bounds before
+     * multiplying, and overflow always invokes TIFFErrorExtR(), including
+     * when tif is NULL; where is also formatted as a string, so it must be
+     * valid on that path. On overflow, also sets *pOverflowed to true when
+     * pOverflowed is not NULL. The flag is never reset to false, so several
+     * operations can share one flag that is tested once. Does not allocate,
+     * mutate handle fields, retain arguments, or perform I/O except through
+     * diagnostic callbacks.
+     *
+     * @param[in] tif Diagnostic handle, or NULL for global diagnostic
+     * dispatch.
+     * @param[in] first First factor.
+     * @param[in] second Second factor.
+     * @param[in] where Non-NULL diagnostic context name when an overflow can
+     * occur.
+     * @param[out] pOverflowed Overflow flag, or NULL; set to true on overflow
+     * and left unchanged otherwise.
+     * @return The product, or zero if it exceeds UINT32_MAX; zero is also a
+     * valid product, which the flag tells apart.
+     */
+    extern uint32_t _TIFFMultiply32Ext(TIFF *tif, uint32_t first,
+                                       uint32_t second, const char *where,
+                                       bool *pOverflowed);
+
+    /**
+     * @brief Check and add two unsigned operands, and record an overflow in a
+     * caller-provided flag.
+     * @ingroup libtiff_private_arithmetic
+     *
+     * Behaves as _TIFFAdd64(): a result beyond UINT64_MAX emits an error only
+     * when both tif and where are non-NULL; otherwise it returns zero
+     * silently. On overflow, also sets *pOverflowed to true when pOverflowed
+     * is not NULL. The flag is never reset to false, so several operations
+     * can share one flag that is tested once. Does not allocate or change
+     * handle fields; diagnostics can have callback-defined effects.
+     *
+     * @param[in] tif Optional diagnostic handle.
+     * @param[in] first First operand.
+     * @param[in] second Second operand.
+     * @param[in] where Optional borrowed diagnostic context name.
+     * @param[out] pOverflowed Overflow flag, or NULL; set to true on overflow
+     * and left unchanged otherwise.
+     * @return The sum, or zero if it exceeds UINT64_MAX; zero is also a valid
+     * sum, which the flag tells apart.
+     */
+    extern uint64_t _TIFFAdd64Ext(TIFF *tif, uint64_t first, uint64_t second,
+                                  const char *where, bool *pOverflowed);
+
+    /**
+     * @brief Convert an unsigned 64-bit value after checking the destination
+     * range, and record a rejection in a caller-provided flag.
+     * @ingroup libtiff_private_arithmetic
+     *
+     * Behaves as _TIFFCastUInt64ToUInt32(): range rejection reports an error
+     * only when both tif and module are non-NULL; otherwise it fails silently
+     * with zero. On rejection, also sets *pOverflowed to true when
+     * pOverflowed is not NULL. The flag is never reset to false, so several
+     * operations can share one flag that is tested once. Does not allocate,
+     * retain pointers, or change handle state except for diagnostic callback
+     * effects.
+     *
+     * @param[in] tif Optional diagnostic handle.
+     * @param[in] val Unsigned value to convert.
+     * @param[in] module Optional borrowed diagnostic module name.
+     * @param[out] pOverflowed Overflow flag, or NULL; set to true if val
+     * exceeds UINT32_MAX and left unchanged otherwise.
+     * @return The converted value, or zero if val exceeds UINT32_MAX; zero is
+     * also a valid converted value, which the flag tells apart.
+     */
+    extern uint32_t _TIFFCastUInt64ToUInt32Ext(TIFF *tif, uint64_t val,
+                                               const char *module,
+                                               bool *pOverflowed);
+
+    /**
+     * @brief Compute a tile index as TIFFComputeTile() does, and record an
+     * index overflow in a caller-provided flag.
+     * @ingroup libtiff_private_image_layout
+     *
+     * TIFFComputeTile() calls this with a NULL flag. Zero is a valid tile
+     * index, so the return value alone cannot tell an overflow apart. When
+     * the tile index overflows, emits an error and sets *pOverflowed to true
+     * when pOverflowed is not NULL; the flag is never reset to false. A
+     * sample out of range for separate storage emits an error and returns
+     * zero without setting the flag: callers that test the flag are expected
+     * to have checked the coordinates with TIFFCheckTile() first. Does not
+     * validate or clamp x/y/z to the image. Does not allocate, perform I/O,
+     * or acquire ownership.
+     *
+     * @param[in] tif Non-NULL live handle with consistent current geometry;
+     * no ownership transfer.
+     * @param[in] x Pixel column; not checked against ImageWidth.
+     * @param[in] y Pixel row; not checked against ImageLength.
+     * @param[in] z Depth slice; forced to zero when ImageDepth is one.
+     * @param[in] s Separate sample plane; ignored for contiguous storage.
+     * @param[out] pOverflowed Overflow flag, or NULL; set to true when the
+     * tile index overflows and left unchanged otherwise.
+     * @return Computed zero-based tile index; zero on overflow or sample
+     * rejection; or one for zero effective tile dimensions, as with
+     * TIFFComputeTile().
+     */
+    extern uint32_t _TIFFComputeTileExt(TIFF *tif, uint32_t x, uint32_t y,
+                                        uint32_t z, uint16_t s,
+                                        bool *pOverflowed);
+
+    extern uint64_t _TIFFComputeRowSize64(TIFF *, uint32_t, uint16_t, uint16_t,
                                           const char *);
-extern tmsize_t _TIFFComputeRowOffset(TIFF *, tmsize_t rowstride, uint32_t,
+    extern tmsize_t _TIFFComputeRowOffset(TIFF *, tmsize_t rowstride, uint32_t,
                                           const char *);
-extern uint64_t _TIFFComputeBitOffset(TIFF *, uint32_t, uint16_t, uint16_t,
+    extern uint64_t _TIFFComputeBitOffset(TIFF *, uint32_t, uint16_t, uint16_t,
                                           const char *);
-extern void* _TIFFCheckMalloc(TIFF*, tmsize_t, tmsize_t, const char*);
-extern void* _TIFFCheckRealloc(TIFF*, void*, tmsize_t, tmsize_t, const char*);
+    extern void *_TIFFCheckMalloc(TIFF *, tmsize_t, tmsize_t, const char *);
+    extern void *_TIFFCheckRealloc(TIFF *, void *, tmsize_t, tmsize_t,
+                                   const char *);
 
-extern float _TIFFClampDoubleToFloat(double);
-extern uint32_t _TIFFClampDoubleToUInt32(double);
+    extern float _TIFFClampDoubleToFloat(double);
+    extern uint32_t _TIFFClampDoubleToUInt32(double);
 
-extern void _TIFFCleanupIFDOffsetAndNumberMaps(TIFF *tif);
+    extern void _TIFFCleanupIFDOffsetAndNumberMaps(TIFF *tif);
 
-extern uint64_t _TIFFStrileSize64(TIFF *tif, uint32_t nrows, int isStrip);
+    extern uint64_t _TIFFStrileSize64(TIFF *tif, uint32_t nrows, int isStrip);
 
-extern tmsize_t
-_TIFFReadEncodedStripAndAllocBuffer(TIFF* tif, uint32_t strip,
-                                    void **buf, tmsize_t bufsizetoalloc,
-                                    tmsize_t size_to_read);
-extern tmsize_t
-_TIFFReadEncodedTileAndAllocBuffer(TIFF* tif, uint32_t tile,
-                                   void **buf, tmsize_t bufsizetoalloc,
-                                   tmsize_t size_to_read);
-extern tmsize_t
-_TIFFReadTileAndAllocBuffer(TIFF* tif,
-                            void **buf, tmsize_t bufsizetoalloc,
-                            uint32_t x, uint32_t y, uint32_t z, uint16_t s);
-extern int _TIFFSeekOK(TIFF* tif, toff_t off);
+    extern tmsize_t _TIFFReadEncodedStripAndAllocBuffer(TIFF *tif,
+                                                        uint32_t strip,
+                                                        void **buf,
+                                                        tmsize_t bufsizetoalloc,
+                                                        tmsize_t size_to_read);
+    extern tmsize_t _TIFFReadEncodedTileAndAllocBuffer(TIFF *tif, uint32_t tile,
+                                                       void **buf,
+                                                       tmsize_t bufsizetoalloc,
+                                                       tmsize_t size_to_read);
+    extern tmsize_t _TIFFReadTileAndAllocBuffer(TIFF *tif, void **buf,
+                                                tmsize_t bufsizetoalloc,
+                                                uint32_t x, uint32_t y,
+                                                uint32_t z, uint16_t s);
+    extern int _TIFFSeekOK(TIFF *tif, toff_t off);
 
-extern int TIFFInitDumpMode(TIFF*, int);
+    extern int TIFFInitDumpMode(TIFF *, int);
 #ifdef PACKBITS_SUPPORT
-extern int TIFFInitPackBits(TIFF*, int);
+    extern int TIFFInitPackBits(TIFF *, int);
 #endif
 #ifdef CCITT_SUPPORT
-extern int TIFFInitCCITTRLE(TIFF*, int), TIFFInitCCITTRLEW(TIFF*, int);
-extern int TIFFInitCCITTFax3(TIFF*, int), TIFFInitCCITTFax4(TIFF*, int);
+    extern int TIFFInitCCITTRLE(TIFF *, int), TIFFInitCCITTRLEW(TIFF *, int);
+    extern int TIFFInitCCITTFax3(TIFF *, int), TIFFInitCCITTFax4(TIFF *, int);
 #endif
 #ifdef THUNDER_SUPPORT
-extern int TIFFInitThunderScan(TIFF*, int);
+    extern int TIFFInitThunderScan(TIFF *, int);
 #endif
 #ifdef NEXT_SUPPORT
-extern int TIFFInitNeXT(TIFF*, int);
+    extern int TIFFInitNeXT(TIFF *, int);
 #endif
 #ifdef LZW_SUPPORT
-extern int TIFFInitLZW(TIFF*, int);
+    extern int TIFFInitLZW(TIFF *, int);
 #endif
 #ifdef OJPEG_SUPPORT
-extern int TIFFInitOJPEG(TIFF*, int);
+    extern int TIFFInitOJPEG(TIFF *, int);
 #endif
 #ifdef JPEG_SUPPORT
-extern int TIFFInitJPEG(TIFF*, int);
-extern int TIFFJPEGIsFullStripRequired(TIFF*);
+    extern int TIFFInitJPEG(TIFF *, int);
+    extern int TIFFJPEGIsFullStripRequired(TIFF *);
 #endif
 #ifdef JBIG_SUPPORT
-extern int TIFFInitJBIG(TIFF*, int);
+    extern int TIFFInitJBIG(TIFF *, int);
 #endif
 #ifdef ZIP_SUPPORT
-extern int TIFFInitZIP(TIFF*, int);
+    extern int TIFFInitZIP(TIFF *, int);
 #endif
 #ifdef PIXARLOG_SUPPORT
-extern int TIFFInitPixarLog(TIFF*, int);
+    extern int TIFFInitPixarLog(TIFF *, int);
 #endif
 #ifdef LOGLUV_SUPPORT
-extern int TIFFInitSGILog(TIFF*, int);
+    extern int TIFFInitSGILog(TIFF *, int);
 #endif
 #ifdef LERC_SUPPORT
-extern int TIFFInitLERC(TIFF* tif, int);
+    extern int TIFFInitLERC(TIFF *tif, int);
 #endif
 #ifdef LZMA_SUPPORT
-extern int TIFFInitLZMA(TIFF*, int);
+    extern int TIFFInitLZMA(TIFF *, int);
 #endif
 #ifdef ZSTD_SUPPORT
-extern int TIFFInitZSTD(TIFF*, int);
+    extern int TIFFInitZSTD(TIFF *, int);
 #endif
 #ifdef WEBP_SUPPORT
-extern int TIFFInitWebP(TIFF*, int);
+    extern int TIFFInitWebP(TIFF *, int);
 #endif
-extern const TIFFCodec _TIFFBuiltinCODECS[];
-extern void TIFFCIELab16ToXYZ(TIFFCIELabToRGB *, uint32_t l, int32_t a, int32_t b,
-                              float *, float *, float *);
+    extern const TIFFCodec _TIFFBuiltinCODECS[];
+    extern void TIFFCIELab16ToXYZ(TIFFCIELabToRGB *, uint32_t l, int32_t a,
+                                  int32_t b, float *, float *, float *);
 
-extern void* _TIFFmallocExt(TIFF* tif, tmsize_t s);
-extern void* _TIFFcallocExt(TIFF* tif, tmsize_t nmemb, tmsize_t siz);
-extern void* _TIFFreallocExt(TIFF* tif, void* p, tmsize_t s);
-extern void _TIFFfreeExt(TIFF* tif, void* p);
+    extern void *_TIFFmallocExt(TIFF *tif, tmsize_t s);
+    extern void *_TIFFcallocExt(TIFF *tif, tmsize_t nmemb, tmsize_t siz);
+    extern void *_TIFFreallocExt(TIFF *tif, void *p, tmsize_t s);
+    extern void _TIFFfreeExt(TIFF *tif, void *p);
 
 #if defined(__cplusplus)
 }
